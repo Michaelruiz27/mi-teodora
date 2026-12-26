@@ -4,44 +4,39 @@ const modal = document.querySelector('.modal');
 const overlay = document.querySelector('.overlay');
 const btnCloseModal = document.querySelector('.close-modal');
 const btnsOpenModal = document.querySelectorAll('.show-modal');
+const bgMusic = document.getElementById('bg-music');
+const btnMusicToggle = document.querySelector('.music-toggle');
 
-let embedController = null;
-let pendingPlay = false;
+const updateMusicButton = function () {
+  if (!bgMusic || !btnMusicToggle) return;
+  if (bgMusic.paused) {
+    btnMusicToggle.textContent = '▶ Reproducir música';
+    btnMusicToggle.setAttribute('aria-label', 'Reproducir música');
+  } else {
+    btnMusicToggle.textContent = '⏸ Pausar música';
+    btnMusicToggle.setAttribute('aria-label', 'Pausar música');
+  }
+};
 
-window.onSpotifyIframeApiReady = (IFrameAPI) => {
-  const element = document.getElementById('spotify-embed');
-  if (!element) return;
-
-  IFrameAPI.createController(
-    element,
-    {
-      uri: 'spotify:track:5gcHIPUzf4WZwcgfJ7vHkq',
-      width: '100%',
-      height: '80',
-    },
-    (controller) => {
-      embedController = controller;
-      if (pendingPlay) {
-        pendingPlay = false;
-        try {
-          embedController.play();
-        } catch (_) {}
-      }
-    }
-  );
+const startMusic = function () {
+  if (!bgMusic) return;
+  const playPromise = bgMusic.play();
+  if (playPromise !== undefined) {
+    playPromise
+      .then(() => {
+        if (btnMusicToggle) btnMusicToggle.classList.remove('hidden');
+        updateMusicButton();
+      })
+      .catch(() => {
+        updateMusicButton();
+      });
+  }
 };
 
 const openModal = function () {
   modal.classList.remove('hidden');
   overlay.classList.remove('hidden');
-
-  if (embedController) {
-    try {
-      embedController.play();
-    } catch (_) {}
-  } else {
-    pendingPlay = true;
-  }
+  startMusic();
 };
 
 const closeModal = function () {
@@ -55,8 +50,23 @@ for (let i = 0; i < btnsOpenModal.length; i++)
 btnCloseModal.addEventListener('click', closeModal);
 overlay.addEventListener('click', closeModal);
 
+if (btnMusicToggle && bgMusic) {
+  btnMusicToggle.addEventListener('click', function () {
+    if (bgMusic.paused) {
+      bgMusic.play().then(updateMusicButton).catch(() => {});
+    } else {
+      bgMusic.pause();
+      updateMusicButton();
+    }
+  });
+}
+
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
     closeModal();
   }
 });
+
+// Intenta iniciar al abrir la página; si el navegador bloquea autoplay sin clic,
+// se iniciará automáticamente al tocar "Ábreme".
+window.addEventListener('DOMContentLoaded', startMusic);

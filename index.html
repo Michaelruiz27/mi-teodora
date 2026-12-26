@@ -10,18 +10,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=La+Belle+Aurore&display=swap" rel="stylesheet">
-
-    
   </head>
   <body>
-    <h1 >Cartas para mi amorcito</h1>
-    <div class = "cartas">
-    <button class="show-modal">Carta No. 1</button>
-    <div class="modal hidden">
-      <button class="close-modal">&times;</button>
+    <h1>Cartas para mi amorcito</h1>
+    <div class="cartas">
+      <button class="show-modal">Carta No. 1</button>
+      <div class="modal hidden">
+        <button class="close-modal" aria-label="Cerrar carta">&times;</button>
+      </div>
     </div>
-  </div>
-  <script src="script.js"></script>
-  <div class="overlay hidden"></div>
+    <div class="spotify-player">
+      <div id="spotify-embed"></div>
+    </div>
+    <div class="overlay hidden"></div>
+    <script src="script.js"></script>
+    <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   </body>
 </html>
